@@ -1,0 +1,24 @@
+# gitleaks rule: the private marker of the harness (ADR 0010).
+#
+# Public by design: this file names no host and no private path, only the
+# marker's shape, so it can be appended to the `.gitleaks.toml` of a public
+# repository and run by its CI. Used alone (`gitleaks detect -c <this file>`)
+# it is a complete configuration holding this rule only; appended to an
+# existing configuration, it adds the rule beside the others.
+#
+# The pattern is written so that it never matches its own text: a scan of
+# a repository carrying this rule does not flag the rule.
+
+[[rules]]
+id = "ai-hygiene-private-marker"
+description = "Private file of the harness committed to a product"
+regex = '''agent-harness[:]private'''
+keywords = ["agent-harness"]
+tags = ["ai-hygiene", "private"]
+
+  # The one escape the hook and `doctor --leaks` also honour: a line that
+  # names the marker on purpose carries the hygiene pragma.
+  [rules.allowlist]
+  description = "A line that names the marker on purpose"
+  regexTarget = "line"
+  regexes = ['''ai-hygiene: allow-private-marker''']
