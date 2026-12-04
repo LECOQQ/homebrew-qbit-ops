@@ -54,3 +54,24 @@ jobs:
         # resource formatting. Catches what `ruby -c` cannot, because a
         # formula can parse perfectly and still be rejected.
         run: brew style Formula/qbit-ops.rb
+
+  install:
+    name: Install and test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the tap
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Homebrew
+        # Taps this checkout, so the formula installs as `LECOQQ/qbit-ops/qbit-ops`.
+        uses: Homebrew/actions/setup-homebrew@main
+
+      - name: Install the formula from source
+        # What `ruby -c` and `brew style` cannot see: a wrong checksum, a resource
+        # missing from PyPI, a dependency that does not build. A user meets these at
+        # `brew install`; this job meets them first.
+        run: brew install --build-from-source LECOQQ/qbit-ops/qbit-ops
+
+      - name: Run the formula's test block
+        run: brew test LECOQQ/qbit-ops/qbit-ops
