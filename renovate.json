@@ -8,8 +8,21 @@
   "packageRules": [
     {
       "description": "The formula follows qbit-ops releases, bumped by qbit-ops' own release workflow; Renovate leaves it alone",
-      "matchManagers": ["homebrew"],
+      "matchManagers": [
+        "homebrew"
+      ],
       "enabled": false
+    },
+    {
+      "description": "Homebrew/actions has no releases and moves on main several times a day: a digest never reached the 3 days of minimumReleaseAge, so its pull request never merged. Weekly, with no age, merged once the tap's checks pass",
+      "matchPackageNames": [
+        "Homebrew/actions"
+      ],
+      "minimumReleaseAge": null,
+      "schedule": [
+        "before 6am on monday"
+      ],
+      "automerge": true
     }
   ]
 }
