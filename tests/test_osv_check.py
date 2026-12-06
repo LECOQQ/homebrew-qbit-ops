@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import http.client
 import io
 import json
 import sys
@@ -80,6 +81,15 @@ class ParseResources(unittest.TestCase):
         with self.assertRaises(CheckError):
             osv_check.parse_resources(text)
 
+    def test_a_comment_after_do_does_not_hide_the_resource(self):
+        text = 'resource "a" do # keep\n  url "https://x/a-1.0.tar.gz"\nend\n'
+        self.assertEqual(osv_check.parse_resources(text), [Resource("a", "1.0")])
+
+    def test_a_resource_line_that_is_not_parsed_is_an_error(self):
+        text = "resource 'a' do\n  url \"https://x/a-1.0.tar.gz\"\nend\n"
+        with self.assertRaises(CheckError):
+            osv_check.parse_resources(text)
+
     def test_an_url_without_a_version_is_an_error(self):
         with self.assertRaises(CheckError):
             osv_check.parse_resources('resource "a" do\n  url "https://x/a.tar.gz"\nend\n')
@@ -106,6 +116,14 @@ class Advisories(unittest.TestCase):
         for bad in ({}, {"results": "x"}, [], answer("x", {})):
             with self.subTest(bad=bad), self.assertRaises(CheckError):
                 osv_check.advisories(self.RESOURCES, bad)
+
+    def test_a_next_page_token_is_an_error(self):
+        with self.assertRaises(CheckError):
+            osv_check.advisories(self.RESOURCES, answer({}, {"next_page_token": "t"}))
+
+    def test_a_vuln_without_id_is_an_error_not_a_crash(self):
+        with self.assertRaises(CheckError):
+            osv_check.advisories(self.RESOURCES, answer({"vulns": [{}]}, {}))
 
     def test_report_names_package_version_and_advisory(self):
         text = osv_check.report([(self.RESOURCES[0], ["GHSA-a"])])
@@ -140,6 +158,34 @@ class QueryOsv(unittest.TestCase):
             with self.assertRaises(CheckError):
                 osv_check.query_osv(self.RESOURCES, urlopen)
         self.assertEqual(len(calls), osv_check.ATTEMPTS)
+
+    def assert_retried_then_error(self, failure):
+        calls = []
+
+        def urlopen(request, timeout):
+            calls.append(1)
+            raise failure(request)
+
+        with mock.patch.object(osv_check.time, "sleep"):
+            with self.assertRaises(CheckError):
+                osv_check.query_osv(self.RESOURCES, urlopen)
+        self.assertEqual(len(calls), osv_check.ATTEMPTS)
+
+    def test_a_cut_connection_is_retried_then_an_error(self):
+        for name, failure in {
+            "reset": lambda request: ConnectionResetError("reset by peer"),
+            "disconnected": lambda request: http.client.RemoteDisconnected("closed"),
+            "incomplete": lambda request: http.client.IncompleteRead(b"{"),
+        }.items():
+            with self.subTest(name):
+                self.assert_retried_then_error(failure)
+
+    def test_a_5xx_and_a_429_are_retried(self):
+        for code in (503, 429):
+            with self.subTest(code):
+                self.assert_retried_then_error(
+                    lambda request: urllib.error.HTTPError(request.full_url, code, "x", {}, None)
+                )
 
     def test_a_client_error_is_not_retried(self):
         calls = []
@@ -208,6 +254,7 @@ class Main(unittest.TestCase):
         with redirect_stderr(err):
             code = osv_check.main(["/nonexistent/demo.rb"], lambda r: answer())
         self.assertEqual(code, 2)
+        self.assertIn("cannot read", err.getvalue())
 
 
 if __name__ == "__main__":
