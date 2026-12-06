@@ -227,7 +227,7 @@ vulns: ## qa: Scan the lockfiles for known vulnerabilities with osv-scanner (nee
 # renovate: datasource=pypi depName=semgrep
 SEMGREP_VERSION := 1.183.0
 # renovate: datasource=github-releases depName=opengrep/opengrep
-OPENGREP_VERSION := v1.33.1
+OPENGREP_VERSION := v2.1.0
 # renovate: datasource=git-refs depName=https://github.com/semgrep/semgrep-rules branch=develop
 SEMGREP_RULES_REF := 16b9e6d45f10649f6a531ec4838ed9924372c3bc
 # renovate: datasource=git-refs depName=https://github.com/trailofbits/semgrep-rules branch=main
