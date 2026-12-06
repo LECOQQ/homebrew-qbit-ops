@@ -67,7 +67,7 @@ template-update: ## dev: Apply a newer version of the project template (VCS_REF=
 		exit 1; \
 	fi
 
-.PHONY: install syntax format lint audit tap build test
+.PHONY: install hooks-install syntax format format-check lint audit tap build test
 
 # Every formula of the tap, found once: the targets below all read these lists.
 FORMULA_FILES := $(sort $(wildcard Formula/*.rb))
@@ -94,11 +94,21 @@ LINK_TAP = dir="$$(brew --repository)/Library/Taps/$(word 1,$(subst /, ,$(TAP)))
 	fi
 
 DOCTOR_TOOLS += ruby
+# `format-check` runs the very command of `lint`: only `lint` is registered, so
+# `make check` does not run `brew style` twice. A tap has no `typecheck`: Ruby
+# formulas have nothing to type-check, and the README does not cite one.
 CHECK_TARGETS += syntax lint audit
 CHECK_FAST_TARGETS += syntax
 CI_TARGETS += build test
 
-install: doctor ## dev: Check that the tooling is installed (Homebrew is only needed by lint, audit, build and test)
+install: doctor hooks-install ## dev: Check that the tooling is installed and set up the Git hooks (Homebrew is only needed by lint, audit, build and test)
+
+# A tap renders no hook configuration: a project adds its own
+# .pre-commit-config.yaml. Installing the hooks before it would block commits.
+hooks-install: ## dev: Reinstall the Git hooks
+	@test -f .pre-commit-config.yaml || { printf 'No .pre-commit-config.yaml: hooks-install skipped.\n'; exit 0; }; \
+	command -v pre-commit >/dev/null 2>&1 || { printf 'ERROR: pre-commit is not installed: hooks-install needs it.\n' >&2; exit 1; }; \
+	pre-commit install --hook-type pre-commit --hook-type commit-msg
 
 syntax: ## qa: Check the Ruby syntax of every formula (no Homebrew needed)
 	@test -n "$(FORMULA_FILES)" || { printf 'ERROR: Formula/ holds no formula.\n' >&2; exit 1; }
@@ -107,6 +117,10 @@ syntax: ## qa: Check the Ruby syntax of every formula (no Homebrew needed)
 format: ## qa: Fix the style of every formula with brew style --fix
 	@$(REQUIRE_BREW); \
 	brew style --fix $(FORMULA_FILES)
+
+format-check: ## qa: Check the style of every formula without fixing it
+	@$(SKIP_WITHOUT_BREW); \
+	brew style $(FORMULA_FILES)
 
 lint: ## qa: Check the style of every formula with brew style
 	@$(SKIP_WITHOUT_BREW); \
