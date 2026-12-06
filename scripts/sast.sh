@@ -164,7 +164,7 @@ read_sources() {
   require_commit SEMGREP_RULES_REF
   require_commit TRAILOFBITS_RULES_REF
   SOURCES=()
-  # An empty list means no rule from that repository (rust on Gitea has none
+  # An empty list means no rule from that repository (rust has none
   # from Trail of Bits); only an unset variable takes the defaults above.
   [ -z "${SEMGREP_RULES_PATHS}" ] || SOURCES+=("semgrep/semgrep-rules ${SEMGREP_RULES_REF} ${SEMGREP_RULES_PATHS}")
   [ -z "${TRAILOFBITS_RULES_PATHS}" ] || SOURCES+=("trailofbits/semgrep-rules ${TRAILOFBITS_RULES_REF} ${TRAILOFBITS_RULES_PATHS}")

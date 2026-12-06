@@ -20,6 +20,10 @@ tmp/
 .claude/settings.json
 .worktrees/
 
+# agent instruction files, never tracked in a public repository
+AGENTS.md
+CLAUDE.md
+
 # Security scans
 .osv/
 sast.sarif
