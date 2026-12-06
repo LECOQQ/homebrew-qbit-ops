@@ -7,11 +7,13 @@ qBittorrent CLI that won't nuke your seedbox.
 brew install LECOQQ/qbit-ops/qbit-ops
 ```
 
-That single command taps this repository and installs the formula. To tap
-explicitly first:
+That single command taps this repository, trusts the formula it names and
+installs it. To tap explicitly first, trust the formula yourself, since
+Homebrew 6 refuses a short name from an untrusted third-party tap:
 
 ```bash
 brew tap LECOQQ/qbit-ops
+brew trust --formula LECOQQ/qbit-ops/qbit-ops
 brew install qbit-ops
 ```
 
@@ -30,9 +32,10 @@ with `uv tool install "qbit-ops[mcp]"`.
 
 ## 🔧 How it is installed
 
-Homebrew builds a private virtualenv on its own `python@3.13`, with every
-dependency pinned to a version and a SHA-256 in the formula. It does not
-touch your system Python, and it shares nothing with `pipx` or `uv`.
+Homebrew builds a private virtualenv on its own Python, the one the formula
+declares as a dependency, with every Python package pinned to a version and a
+SHA-256 in the formula. It does not touch your system Python, and it shares
+nothing with `pipx` or `uv`.
 
 ## 🔄 Updating
 
