@@ -1,0 +1,26 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Operating system files
+.DS_Store
+
+# Logs
+*.log
+
+# Local scratch
+.sync-stamp
+tmp/
+
+# local agent links, never tracked
+.agents
+.harness
+.claude/rules/harness.md
+.claude/settings.json
+.worktrees/
+
+# Security scans
+.osv/
+sast.sarif
+.copier-answers.yml

@@ -1,0 +1,68 @@
+name: Security
+
+# Known vulnerabilities in the locked dependencies, with Google's official
+# action: a pull request fails only on vulnerabilities it introduces; pushes to
+# main and the weekly run report everything. `make vulns` does the same
+# locally.
+# Static analysis of the code (`make sast`) is report only: findings go to code
+# scanning when the repository is public, the job does not fail on them. The
+# engine is the repository variable SAST_ENGINE (semgrep, or opengrep).
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "30 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  vulns:
+    name: Known vulnerabilities
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # This stack has no lockfile: the target says so and succeeds.
+      - name: Scan the lockfiles
+        run: make vulns
+
+  sast:
+    name: Static analysis
+    runs-on: ubuntu-latest
+    env:
+      SAST_ENGINE: ${{ vars.SAST_ENGINE || 'semgrep' }}
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+
+      - name: Install cosign
+        if: ${{ env.SAST_ENGINE == 'opengrep' }}
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Scan
+        env:
+          SAST_SARIF: sast.sarif
+        run: make sast
+
+      - name: Upload SARIF
+        if: ${{ !cancelled() && github.event.repository.private == false && hashFiles('sast.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4
+        with:
+          sarif_file: sast.sarif
+          category: sast

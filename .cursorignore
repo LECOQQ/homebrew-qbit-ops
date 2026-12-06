@@ -1,0 +1,11 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Version control and operating system files
+.git/
+.DS_Store
+
+# Logs
+*.log
