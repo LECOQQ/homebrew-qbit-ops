@@ -14,7 +14,8 @@ class QbitOps < Formula
   # extra is deliberately absent -- it is an experimental surface, and it
   # would pull cryptography, cffi and pydantic-core into a dependency
   # closure that is otherwise pure Python.
-  #
+  pypi_packages package_name: "qbit-ops[tui]"
+
   # Generated from a resolved install. Regenerate with:
   #   brew update-python-resources qbit-ops
   resource "annotated-doc" do
@@ -124,14 +125,23 @@ class QbitOps < Formula
 
   def install
     virtualenv_install_with_resources
+
+    # The package declares `qbit-ops-mcp` outside any extra, so it is linked
+    # into `bin`, but its `mcp` dependency is not installed: unlink it.
+    rm bin/"qbit-ops-mcp"
   end
 
   test do
     assert_match version.to_s, shell_output("#{bin}/qbit-ops --version")
 
-    # Proves `textual` landed in the virtualenv without drawing anything:
-    # `brew test` has no TTY, so launching the TUI itself would fail for
-    # a reason that says nothing about the install.
-    assert_match "interactive TUI", shell_output("#{bin}/qbit-ops tui --help")
+    # `tui --help` never imports Textual (the CLI imports it lazily, inside
+    # the command), so this imports a module that does at module level,
+    # without drawing anything: `brew test` has no TTY.
+    system libexec/"bin/python", "-c", "import qbit_ops.tui.app"
+
+    # Catches a missing or mismatched dependency of any resource.
+    system libexec/"bin/python", "-m", "pip", "check"
+
+    refute_path_exists bin/"qbit-ops-mcp"
   end
 end
