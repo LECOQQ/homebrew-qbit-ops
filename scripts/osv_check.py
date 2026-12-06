@@ -16,6 +16,7 @@ Only the standard library is used.
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import re
 import sys
@@ -35,7 +36,9 @@ EXIT_CLEAN = 0
 EXIT_ADVISORY = 1
 EXIT_ERROR = 2
 
-RESOURCE_START = re.compile(r'^\s*resource\s+"(?P<name>[^"]+)"\s+do\s*$')
+RESOURCE_START = re.compile(r'^\s*resource\s+"(?P<name>[^"]+)"\s+do\b')
+# Any line that opens a resource, whatever its spelling: each must be parsed.
+RESOURCE_WORD = re.compile(r"^\s*resource\s")
 URL_LINE = re.compile(r'^\s*url\s+"(?P<url>[^"]+)"')
 # PEP 625 sdist: `<name>-<version>.tar.gz` (older ones may be `.zip`).
 SDIST_FILE = re.compile(r"^(?P<name>.+)-(?P<version>[^-]+)\.(?:tar\.gz|zip)$")
@@ -72,7 +75,9 @@ def parse_resources(formula: str) -> list[Resource]:
     """Every `resource` block of a formula, read from the URL of the block."""
     resources: list[Resource] = []
     label: str | None = None
+    opened = 0
     for line in formula.splitlines():
+        opened += bool(RESOURCE_WORD.match(line))
         start = RESOURCE_START.match(line)
         if start:
             if label is not None:
@@ -85,6 +90,11 @@ def parse_resources(formula: str) -> list[Resource]:
             label = None
     if label is not None:
         raise CheckError(f'resource "{label}": no url in the block')
+    if len(resources) != opened:
+        raise CheckError(
+            f"{opened} lines open a resource but {len(resources)} were parsed: "
+            'write them as `resource "name" do`'
+        )
     return resources
 
 
@@ -115,10 +125,11 @@ def query_osv(
                 return json.load(response)
         except urllib.error.HTTPError as error:
             failure = f"HTTP {error.code}"
-            if error.code < 500:
+            if error.code < 500 and error.code != 429:
                 break
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
-            failure = str(getattr(error, "reason", error))
+        except (OSError, http.client.HTTPException, ValueError) as error:
+            # A cut connection, a timeout, a truncated or unreadable answer.
+            failure = f"{type(error).__name__}: {getattr(error, 'reason', error)}"
     raise CheckError(f"OSV query to {OSV_BATCH_URL} failed: {failure}")
 
 
@@ -140,7 +151,12 @@ def advisories(
     for resource, result in zip(resources, results, strict=True):
         if not isinstance(result, dict):
             raise CheckError(f"OSV result for {resource.name} is not an object")
-        ids = sorted({str(vuln["id"]) for vuln in result.get("vulns") or []})
+        if result.get("next_page_token"):
+            raise CheckError(f"OSV paginated the answer for {resource.name}")
+        vulns = result.get("vulns") or []
+        if not all(isinstance(vuln, dict) and "id" in vuln for vuln in vulns):
+            raise CheckError(f"OSV listed an advisory without id for {resource.name}")
+        ids = sorted({str(vuln["id"]) for vuln in vulns})
         if ids:
             found.append((resource, ids))
     return found
