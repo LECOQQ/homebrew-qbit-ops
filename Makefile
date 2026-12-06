@@ -217,6 +217,20 @@ OSV_TMP := .osv
 vulns: ## qa: Scan the lockfiles for known vulnerabilities with osv-scanner (needs the network)
 	@printf 'No lockfile to scan: this stack locks no dependency, osv-scanner is skipped.\n'
 
+.PHONY: osv test-scripts
+
+CHECK_TARGETS += test-scripts
+
+# The resources of a formula are pinned by hand and no lockfile lists them, so
+# `vulns` cannot see them. `osv` is not part of `check`: it needs the network
+# and fails when a new advisory appears, which no change of the checkout can
+# prevent. The CI runs it from its own workflow, on pull requests and weekly.
+osv: ## qa: Fail when a formula resource has a known advisory in OSV (needs the network)
+	@python3 scripts/osv_check.py $(FORMULA_FILES)
+
+test-scripts: ## qa: Run the unit tests of the helper scripts (no network)
+	@python3 -m unittest discover -s tests -q
+
 .PHONY: sast
 
 # Static analysis, report only: findings are listed and the target succeeds;
