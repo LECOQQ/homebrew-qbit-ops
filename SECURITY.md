@@ -10,12 +10,14 @@ upgrade first and check whether the problem persists.
 
 Please **do not open a public issue** for a security problem.
 
-Private vulnerability reporting is not enabled on this repository. Report it
-privately through the main repository instead: open the **Security** tab of
-[`LECOQQ/qbit-ops`](https://github.com/LECOQQ/qbit-ops/security), choose
-**Report a vulnerability**, and say that it concerns the Homebrew formula.
-Useful details are the affected version, the steps to reproduce, and the
-impact you expect.
+Report it privately: open the **Security** tab of
+[this repository](https://github.com/LECOQQ/homebrew-qbit-ops/security) and
+choose **Report a vulnerability**. Useful details are the affected version,
+the steps to reproduce, and the impact you expect.
+
+If the problem is in the `qbit-ops` command line tool itself rather than in
+the formula, report it the same way on
+[`LECOQQ/qbit-ops`](https://github.com/LECOQQ/qbit-ops/security).
 
 ## What happens next
 
