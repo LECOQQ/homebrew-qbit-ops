@@ -46,7 +46,7 @@ jobs:
       - name: Run the CI contract
         env:
           GITLEAKS_SCOPE: git
-        run: make syntax check-docs check-ai check-agents check-versions secrets
+        run: make syntax check-docs check-ai check-agents check-versions test-scripts secrets
 
   style:
     name: Homebrew style

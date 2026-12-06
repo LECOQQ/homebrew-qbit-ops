@@ -1,0 +1,40 @@
+name: OSV advisories
+
+# The Python resources of a formula are pinned by hand and no lockfile lists
+# them: this workflow asks OSV about each of them (`make osv`).
+# It is a workflow of its own, and its job is not a required status check: the
+# weekly run reports an advisory published on an unchanged formula, and a pull
+# request is checked only when it touches what the check reads, so an advisory
+# that appears elsewhere never turns an unrelated pull request red.
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - Formula/**
+      - scripts/osv_check.py
+      - .github/workflows/osv.yml
+  schedule:
+    - cron: "30 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  osv:
+    name: Resource advisories
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Query OSV for every formula resource
+        run: make osv
