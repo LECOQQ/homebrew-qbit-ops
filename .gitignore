@@ -23,6 +23,7 @@ tmp/
 # agent instruction files, never tracked in a public repository
 AGENTS.md
 CLAUDE.md
+.cursorignore
 
 # Security scans
 .osv/
