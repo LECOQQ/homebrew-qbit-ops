@@ -1,6 +1,6 @@
 # 🍺 homebrew-qbit-ops
 
-Homebrew tap for [`qbit-ops`](https://github.com/LECOQQ/qbit-ops) — a tiny
+Homebrew tap for [`qbit-ops`](https://github.com/LECOQQ/qbit-ops) -- a tiny
 qBittorrent CLI that won't nuke your seedbox.
 
 ```bash
@@ -19,7 +19,7 @@ brew install qbit-ops
 
 ## 📺 What you get
 
-The formula installs the CLI **and the interactive TUI** — the reason to
+The formula installs the CLI **and the interactive TUI** -- the reason to
 reach for Homebrew rather than `pipx`:
 
 ```bash

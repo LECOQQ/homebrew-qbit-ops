@@ -7,22 +7,50 @@
   ],
   "packageRules": [
     {
-      "description": "The formula follows qbit-ops releases, bumped by qbit-ops' own release workflow; Renovate leaves it alone",
+      "description": "A runtime dependency change is a fix: it ships in the next release",
+      "matchDepTypes": [
+        "dependencies",
+        "extras"
+      ],
+      "semanticCommitType": "fix"
+    },
+    {
+      "description": "Every container image is pinned by digest: the tag says what is intended, the digest what runs",
+      "matchDatasources": [
+        "docker"
+      ],
+      "pinDigests": true
+    },
+    {
+      "description": "The formula follows the releases of the tool it installs, bumped by that tool's own release workflow; Renovate leaves it alone",
       "matchManagers": [
         "homebrew"
       ],
       "enabled": false
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Tool versions pinned in the Makefile and in scripts/sast.sh, each preceded by a '# renovate:' comment",
+      "managerFilePatterns": [
+        "/(^|/)Makefile$/",
+        "/^scripts/sast\\.sh$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>\\S+)\\n[A-Z_]+_VERSION(?: := |=\"\\$\\{[A-Z_]+:-)(?<currentValue>[^\\s}\"@]+)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?"
+      ]
     },
     {
-      "description": "Homebrew/actions has no releases and moves on main several times a day: a digest never reached the 3 days of minimumReleaseAge, so its pull request never merged. Weekly, with no age, merged once the tap's checks pass",
-      "matchPackageNames": [
-        "Homebrew/actions"
+      "customType": "regex",
+      "description": "Rule repositories pinned to a commit in the Makefile and in scripts/sast.sh",
+      "managerFilePatterns": [
+        "/(^|/)Makefile$/",
+        "/^scripts/sast\\.sh$/"
       ],
-      "minimumReleaseAge": null,
-      "schedule": [
-        "before 6am on monday"
-      ],
-      "automerge": true
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>git-refs) depName=(?<depName>\\S+) branch=(?<currentValue>\\S+)\\n[A-Z_]+_REF(?: := |=\"\\$\\{[A-Z_]+:-)(?<currentDigest>[a-f0-9]{40})"
+      ]
     }
   ]
 }

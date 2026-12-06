@@ -8,6 +8,13 @@
 #
 # The pattern is written so that it never matches its own text: a scan of
 # a repository carrying this rule does not flag the rule.
+#
+# `make secrets` runs it, in the CI and locally. It extends the default
+# ruleset of gitleaks rather than replacing it: a hand-written list goes
+# stale the moment a new credential format appears.
+
+[extend]
+useDefault = true
 
 [[rules]]
 id = "ai-hygiene-private-marker"

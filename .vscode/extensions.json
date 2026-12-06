@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "editorconfig.editorconfig",
+    "mhutchie.git-graph",
+    "openai.chatgpt",
+    "anthropic.claude-code"
+  ]
+}
