@@ -184,7 +184,7 @@ CI_TARGETS += secrets
 # is a Python or Node dependency, so `make install` does not fetch them.
 # The tool images are pinned `tag@digest`: Renovate moves both together.
 # renovate: datasource=docker depName=zricethezav/gitleaks
-GITLEAKS_VERSION := v8.24.3@sha256:e1b35e12a8c6fa8901f060459cfb6b2fc4c484d3afbe3b029733a3bbfab07055
+GITLEAKS_VERSION := v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
 GITLEAKS_IMAGE := zricethezav/gitleaks:$(GITLEAKS_VERSION)
 # `dir` scans the working tree, `git` the history. gitleaks 8.18 renamed its
 # own verbs, so the scope stays a project word and `detect` stays in use.
