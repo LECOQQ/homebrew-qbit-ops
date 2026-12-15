@@ -257,7 +257,7 @@ SEMGREP_VERSION := 1.189.0
 # renovate: datasource=github-releases depName=opengrep/opengrep
 OPENGREP_VERSION := v2.1.0
 # renovate: datasource=git-refs depName=https://github.com/semgrep/semgrep-rules branch=develop
-SEMGREP_RULES_REF := 42b26ef1bb1f6335270e25cc27133deb16edd416
+SEMGREP_RULES_REF := bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3
 # renovate: datasource=git-refs depName=https://github.com/trailofbits/semgrep-rules branch=main
 TRAILOFBITS_RULES_REF := 31390b3a99c04c81522d1b37c8d1900aa2dd4094
 SEMGREP_RULES_PATHS := yaml/github-actions/security
