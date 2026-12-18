@@ -52,7 +52,9 @@ ci: ## qa: Run what the CI runs: the complete checks, then the CI-only ones
 	@if [ -n "$(strip $(CI_TARGETS))" ]; then $(MAKE) $(CI_TARGETS); fi
 
 # Copier exits 0 on a merge conflict, so the recipe looks for the conflict
-# itself. The marker is assembled so that this file never matches it.
+# itself. The marker is assembled so that this file never matches it. A lock
+# left behind its manifest is then refreshed: the CI and the image install
+# from the lock and refuse a stale one.
 template-update: ## dev: Apply a newer version of the project template (VCS_REF=<tag> to choose it; clean tree required)
 	@if [ -n "$$(git status --porcelain)" ]; then \
 		printf 'ERROR: the working tree is not clean; commit or stash first.\n' >&2; \
@@ -103,12 +105,26 @@ CI_TARGETS += build test
 
 install: doctor hooks-install ## dev: Check that the tooling is installed and set up the Git hooks (Homebrew is only needed by lint, audit, build and test)
 
-# A tap renders no hook configuration: a project adds its own
-# .pre-commit-config.yaml. Installing the hooks before it would block commits.
-hooks-install: ## dev: Reinstall the Git hooks
-	@test -f .pre-commit-config.yaml || { printf 'No .pre-commit-config.yaml: hooks-install skipped.\n'; exit 0; }; \
-	command -v pre-commit >/dev/null 2>&1 || { printf 'ERROR: pre-commit is not installed: hooks-install needs it.\n' >&2; exit 1; }; \
-	pre-commit install --hook-type pre-commit --hook-type commit-msg
+# pre-commit is a tool of the machine, as make is: `make doctor` checks it.
+DOCTOR_TOOLS += pre-commit
+
+# pre-commit refuses to install while core.hooksPath is set. Projects of an
+# earlier template version set it themselves (.husky/_ by Husky, .githooks by
+# the rust stack): that value is removed, and said; any other is left to the
+# refusal of pre-commit. The pre-push stage holds no hook of the template:
+# it is installed for the hooks the ai-hygiene block may bring there.
+hooks-install: ## dev: Install the Git hooks of .pre-commit-config.yaml
+	@if ! git rev-parse --git-dir >/dev/null 2>&1; then \
+		printf 'Not a Git repository: hooks-install skipped (run it after git init).\n'; \
+		exit 0; \
+	fi; \
+	hooks_path="$$(git config --local --get core.hooksPath || true)"; \
+	case "$$hooks_path" in \
+		.husky | .husky/_ | .githooks) \
+			git config --local --unset-all core.hooksPath; \
+			printf 'Removed core.hooksPath=%s, left by the former Git hooks: pre-commit installs them now.\n' "$$hooks_path" ;; \
+	esac; \
+	pre-commit install --hook-type pre-commit --hook-type commit-msg --hook-type pre-push
 
 syntax: ## qa: Check the Ruby syntax of every formula (no Homebrew needed)
 	@test -n "$(FORMULA_FILES)" || { printf 'ERROR: Formula/ holds no formula.\n' >&2; exit 1; }
