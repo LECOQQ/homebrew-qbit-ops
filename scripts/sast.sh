@@ -22,8 +22,9 @@
 # sources above, and the rules of the `.sast/rules` folder are added to them.
 # SAST_SOURCES and SAST_RULES move those two paths.
 # Other variables: SAST_SARIF=<file> writes a SARIF report without the findings
-# a `# nosemgrep: <rule id>` comment suppresses; SAST_STRICT=1 makes
-# findings fail the scan (it reports and exits 0 otherwise); SAST_HOME moves
+# a `# nosemgrep: <rule id>` comment suppresses, and whose rule ids do not carry
+# the folder of the rules (`python.lang.x`, not `home.me..cache.rules-….python.lang.x`);
+# SAST_STRICT=1 makes findings fail the scan (it reports and exits 0 otherwise); SAST_HOME moves
 # the cache; SEMGREP_BIN and OPENGREP_BIN use an engine that is already there.
 set -euo pipefail
 
@@ -174,6 +175,7 @@ ENGINE_FLAGS=()
 select_engine
 
 read_sources
+ROOTS=()
 args=(scan --quiet "${ENGINE_FLAGS[@]}")
 [ -d "${HOUSE_RULES}" ] && args+=(--config "${HOUSE_RULES}")
 for entry in "${SOURCES[@]}"; do
@@ -196,6 +198,7 @@ for entry in "${SOURCES[@]}"; do
     rm -f "${dir}/${ex#* }"
   done
   for p in "${f[@]:2}"; do args+=(--config "${dir}/${p}"); done
+  ROOTS+=("${dir}")
 done
 [ -n "${SAST_SARIF:-}" ] && args+=(--sarif-output="${SAST_SARIF}")
 [ "${SAST_STRICT:-0}" = "1" ] && args+=(--error)
@@ -208,10 +211,28 @@ status=0
 # as suppressed, and code scanning still opens an alert for it. Drop those
 # results. The engine matches the id on its last segment, so the short id in
 # the comment survives a rule update; a wrong id suppresses nothing.
+# Both engines also put the folder of the rules in front of each rule id, as
+# dots (`/a/.c/rules-x-<commit>/python/r` gives `a..c.rules-x-<commit>.python.r`).
+# That folder changes with the cache, the commit and the copy an `exclude`
+# makes, and code scanning would close and reopen every alert on each change:
+# cut it off, so the id is `python.r`, the same on every machine and run.
 if [ -n "${SAST_SARIF:-}" ] && [ -f "${SAST_SARIF}" ]; then
   command -v jq >/dev/null 2>&1 || die "jq is required to read ${SAST_SARIF}."
   kept="$(mktemp "${SAST_SARIF}.XXXXXX")"
-  jq '.runs[].results |= ((. // []) | map(select((.suppressions // []) | length == 0)))' \
+  roots=""
+  for dir in ${ROOTS[@]+"${ROOTS[@]}"}; do
+    dir="${dir#/}"
+    roots+="${dir//\//.}."$'\n'
+  done
+  jq --arg roots "${roots}" '
+    def stable: . as $id
+      | reduce ($roots | split("\n") | .[] | select(. != "")) as $r
+          ($id; if startswith($r) then .[($r | length):] else . end);
+    .runs[] |= (
+      .results |= ((. // []) | map(select((.suppressions // []) | length == 0)
+        | if .ruleId then .ruleId |= stable else . end))
+      | if .tool.driver.rules then .tool.driver.rules |= map(if .id then .id |= stable else . end) else . end
+    )' \
     "${SAST_SARIF}" >"${kept}" \
     || { rm -f "${kept}"; die "could not filter ${SAST_SARIF}."; }
   mv "${kept}" "${SAST_SARIF}"

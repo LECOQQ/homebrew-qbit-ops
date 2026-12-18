@@ -1,3 +1,7 @@
+# `make install` runs `pre-commit install --hook-type pre-commit --hook-type commit-msg --hook-type pre-push`;
+# `default_install_hook_types` gives an install without `--hook-type` the same stages.
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+
 repos:
   # ai-hygiene block begin (managed block: edits here are replaced)
   - repo: local
@@ -47,3 +51,28 @@ repos:
         always_run: true
         stages: [pre-push]
   # ai-hygiene block end
+  # Hooks of the project, outside the managed block above
+  - repo: local
+    hooks:
+      - id: ai-hygiene
+        name: Enforce AI hygiene on the tracked files
+        entry: python3 scripts/check_ai_hygiene.py
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: commit-provenance
+        name: Refuse a forbidden provenance trailer
+        entry: python3 scripts/check_commit_provenance.py --commit-msg-file
+        language: system
+        stages: [commit-msg]
+      - id: commit-subject
+        name: Refuse a malformed commit subject
+        entry: python3 scripts/check_commit_subject.py --commit-msg-file
+        language: system
+        stages: [commit-msg]
+      - id: commit-body
+        name: Refuse a commit body written as prose
+        entry: python3 scripts/check_commit_body.py --commit-msg-file
+        language: system
+        stages: [commit-msg]
