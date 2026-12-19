@@ -271,7 +271,7 @@ test-scripts: ## qa: Run the unit tests of the helper scripts (no network)
 # renovate: datasource=pypi depName=semgrep
 SEMGREP_VERSION := 1.189.0
 # renovate: datasource=github-releases depName=opengrep/opengrep
-OPENGREP_VERSION := v2.1.0
+OPENGREP_VERSION := v2.2.0
 # renovate: datasource=git-refs depName=https://github.com/semgrep/semgrep-rules branch=develop
 SEMGREP_RULES_REF := bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3
 # renovate: datasource=git-refs depName=https://github.com/trailofbits/semgrep-rules branch=main
