@@ -3,8 +3,8 @@ class QbitOps < Formula
 
   desc "Tiny qBittorrent CLI that won't nuke your seedbox"
   homepage "https://github.com/LECOQQ/qbit-ops"
-  url "https://files.pythonhosted.org/packages/83/50/1ba7019149cb2fafef8f1ac8fa65172be3e5e7de296118482afca66fdc60/qbit_ops-0.7.2.tar.gz"
-  sha256 "a9622268833f58d56a0b330f5b4adfc03ef9b27b1f9d8ae42ba4a77cd420204b"
+  url "https://files.pythonhosted.org/packages/bb/9e/1cedb1b9d3374a472c66f9cb01152d4356317219ed485500cab6357aa202/qbit_ops-0.8.0.tar.gz"
+  sha256 "813c54cfd3870ccfd39e7f34cb8347eee67420159e7ba98335e37d4837e4a665"
   license "MIT"
 
   depends_on "python@3.13"
