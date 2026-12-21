@@ -269,7 +269,7 @@ test-scripts: ## qa: Run the unit tests of the helper scripts (no network)
 # read the same rules, downloaded at scan time at the pinned commits into a
 # cache outside the repository (SAST_HOME), never copied into it.
 # renovate: datasource=pypi depName=semgrep
-SEMGREP_VERSION := 1.189.0
+SEMGREP_VERSION := 1.190.0
 # renovate: datasource=github-releases depName=opengrep/opengrep
 OPENGREP_VERSION := v2.2.0
 # renovate: datasource=git-refs depName=https://github.com/semgrep/semgrep-rules branch=develop
