@@ -35,7 +35,7 @@ SEMGREP_VERSION="${SEMGREP_VERSION:-1.190.0}"
 # renovate: datasource=github-releases depName=opengrep/opengrep
 OPENGREP_VERSION="${OPENGREP_VERSION:-v2.2.0}"
 # renovate: datasource=git-refs depName=https://github.com/semgrep/semgrep-rules branch=develop
-SEMGREP_RULES_REF="${SEMGREP_RULES_REF:-bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3}"
+SEMGREP_RULES_REF="${SEMGREP_RULES_REF:-58d30412abfcfc47500ad2c6ffd5915741b18916}"
 # renovate: datasource=git-refs depName=https://github.com/trailofbits/semgrep-rules branch=main
 TRAILOFBITS_RULES_REF="${TRAILOFBITS_RULES_REF:-8297d55f4249fb8e16941303931aa839c45b8ce8}"
 SEMGREP_RULES_PATHS="${SEMGREP_RULES_PATHS-python/lang/security python/lang/correctness python/requests python/cryptography python/sh python/docker dockerfile/security dockerfile/correctness rust/lang/security bash/curl/security bash/lang/security yaml/github-actions/security}"
