@@ -131,7 +131,7 @@ class QbitOps < Formula
     # `tui --help` never imports Textual (the CLI imports it lazily, inside
     # the command), so this imports a module that does at module level,
     # without drawing anything: `brew test` has no TTY.
-    system libexec/"bin/python", "-c", "import qbit_ops.tui.app"
+    system libexec/"bin/python", "-c", "import qbit_ops.tui.canvas.app"
 
     # Catches a missing or mismatched dependency of any resource.
     system libexec/"bin/python", "-m", "pip", "check"
