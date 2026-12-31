@@ -3,8 +3,8 @@ class QbitOps < Formula
 
   desc "Tiny qBittorrent CLI that won't nuke your seedbox"
   homepage "https://github.com/LECOQQ/qbit-ops"
-  url "https://files.pythonhosted.org/packages/ae/fe/9fa6a0b6230d72227e9c51d64fd745cfb446a72aa2a056eddc6afde889a0/qbit_ops-0.9.0.tar.gz"
-  sha256 "a79838cf05d765aee62c45f4c62401ee2a3eaf7d549665641cae57f647ec4fd8"
+  url "https://files.pythonhosted.org/packages/3a/fa/5260b69dd9c709e4322defa88914d79f306b11ad447f09502dd3816d4bf6/qbit_ops-0.10.0.tar.gz"
+  sha256 "8a401a583d628d37f1c9bee4d75ab848f7b63253aac56a288c14e27765d08b28"
   license "MIT"
 
   # Typer needs pydantic, whose core is written in Rust: Homebrew's own bottle
@@ -108,8 +108,8 @@ class QbitOps < Formula
   end
 
   resource "typer" do
-    url "https://files.pythonhosted.org/packages/18/51/023fa24a8cae06262fa95852a55cf91f243b32cc353af74fe23b2cfb770a/typer-0.30.1.tar.gz"
-    sha256 "bd3dc915be19531d07f0414cef6b93353168238b323a310b48175d1c11aaedb0"
+    url "https://files.pythonhosted.org/packages/db/3b/e883abe2e756762a2ba92de4e9f469d350c58889be5403ed33c701d1a78c/typer-0.32.0.tar.gz"
+    sha256 "67415ea9f7c270938ffd3957b026845e4b98127537d731d78f6a71f84f4417a4"
   end
 
   resource "urllib3" do
