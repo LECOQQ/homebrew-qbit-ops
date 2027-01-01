@@ -3,8 +3,8 @@ class QbitOps < Formula
 
   desc "Tiny qBittorrent CLI that won't nuke your seedbox"
   homepage "https://github.com/LECOQQ/qbit-ops"
-  url "https://files.pythonhosted.org/packages/55/b4/1fdc2e902a04aaddcd9b111f8bd55c0dee74f5ddf1c944750435d4a167b2/qbit_ops-0.11.1.tar.gz"
-  sha256 "77bb2c3c4dac8cebc75d25fa205ec093a715d9e0e84f80fe451215aab6c13d3a"
+  url "https://files.pythonhosted.org/packages/9a/ad/ab50be3107b2ad3f6d5ec07e5132ee4fcaa5998a9e622ec87adeb8967bd5/qbit_ops-1.0.0.tar.gz"
+  sha256 "46377d8752bd671ea5374c4ff0e4affd07675fcb097140a63fb2a79a220ec6df"
   license "MIT"
 
   # Typer needs pydantic, whose core is written in Rust: Homebrew's own bottle
