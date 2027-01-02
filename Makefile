@@ -11,6 +11,10 @@ MAKEFLAGS += --no-print-directory
 PROJECT_NAME := homebrew-qbit-ops
 STACK := homebrew-tap
 
+# The installs that check the formulae are not users: keep them out of the public
+# counts of Homebrew.
+export HOMEBREW_NO_ANALYTICS := 1
+
 # The stack and the bricks append to these lists; `check`, `check-fast` and
 # `ci` run them in the order they were registered.
 CHECK_TARGETS :=
